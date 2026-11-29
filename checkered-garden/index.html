@@ -1,0 +1,794 @@
+---
+permalink: /checkered-garden/
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Audition Checkered Garden colorways, plan a quilt, and estimate fabric yardage by color.">
+<title>Checkered Garden — Color Studio</title>
+<style>
+  :root {
+    --bg: #f6f3ed;
+    --panel: #fffdf9;
+    --ink: #2d2926;
+    --muted: #776f66;
+    --line: #e5ded3;
+    --accent: #a8452c;
+    --accent-soft: #f3e3db;
+    --shadow: 0 2px 10px rgba(60, 45, 30, .06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  h1, h2, h3 { margin: 0 0 .5rem; line-height: 1.2; }
+  h1 { font-size: 1.45rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.05rem; }
+  h3 { font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  p { margin: .35rem 0 .8rem; }
+  small, .hint { color: var(--muted); font-size: .82rem; }
+  header {
+    padding: 18px 22px 14px;
+    max-width: 1400px;
+    margin: auto;
+  }
+  header p { max-width: 720px; color: var(--muted); }
+  main {
+    display: grid;
+    grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
+    gap: 18px;
+    padding: 0 22px 36px;
+    max-width: 1400px;
+    margin: auto;
+    align-items: start;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .panel + .panel { margin-top: 18px; }
+  .stack > * + * { margin-top: 18px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  label { font-weight: 600; }
+  input[type="text"], input[type="number"] {
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 9px;
+    min-width: 0;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent;
+  }
+  input.invalid { border-color: #c0392b; background: #fff3f1; }
+  input[type="color"] {
+    width: 42px; height: 36px; padding: 2px; border: 1px solid var(--line);
+    border-radius: 8px; background: #fff; cursor: pointer;
+  }
+  input[type="number"] { width: 68px; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px; padding: 7px 11px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  button:hover { border-color: #c9bcae; background: #fcf8f3; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #913a26; }
+  button.small { padding: 4px 8px; font-size: .82rem; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .color-row { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; }
+  .color-row + .color-row { margin-top: 7px; }
+  .letter {
+    display: grid; place-items: center; width: 26px; height: 26px;
+    border-radius: 7px; background: var(--accent-soft); color: var(--accent);
+    font-weight: 800; font-size: .85rem;
+  }
+  .hexfield { width: 100%; font-variant-numeric: tabular-nums; }
+  .cw-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+  .cw-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    padding: 7px; border: 1px solid var(--line); border-radius: 9px; background: #fff;
+  }
+  .cw-item.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .cw-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .swatches { display: flex; overflow: hidden; border-radius: 5px; width: 62px; height: 20px; flex: none; }
+  .swatches i { flex: 1; }
+  .preview-wrap { display: grid; grid-template-columns: minmax(240px, 420px) minmax(220px, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 700px) { .preview-wrap { grid-template-columns: 1fr; } }
+  .block-preview { width: 100%; max-width: 420px; aspect-ratio: 1; display: block; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+  .legend { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin-top: 12px; font-size: .86rem; }
+  .legend b { font-variant-numeric: tabular-nums; }
+  .quilt {
+    display: grid; gap: 3px; width: 100%; max-width: 620px;
+    background: #ded7cc; padding: 3px; border-radius: 6px;
+  }
+  .quilt-cell {
+    padding: 0; border: none; border-radius: 2px; aspect-ratio: 1;
+    background: #f0ece4; overflow: hidden; box-shadow: none;
+  }
+  .quilt-cell svg { width: 100%; height: 100%; display: block; }
+  .quilt-cell.empty::after { content: '+'; color: #bdb4a8; font-size: 1.4rem; }
+  .quilt-cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .warning {
+    background: #fff6e8; border: 1px solid #f0d9ad; color: #7a5417;
+    border-radius: 8px; padding: 8px 10px; font-size: .85rem;
+  }
+  .ok { color: #3d7a4e; font-size: .85rem; }
+  .divider { height: 1px; background: var(--line); margin: 4px 0; }
+  .drop { border: 1px dashed var(--line); border-radius: 10px; padding: 12px; }
+  select {
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  .fabric-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .88rem; }
+  .fabric-table th, .fabric-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  .fabric-table th {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); font-weight: 700;
+  }
+  .fabric-table th.num, .fabric-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .fabric-table tbody tr:last-child td { border-bottom: 0; }
+  .fabric-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .fabric-dot {
+    width: 16px; height: 16px; flex: none; border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .14);
+  }
+  .fabric-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Checkered Garden — Color Studio</h1>
+  <p>Play with the five fabrics (A–E) in a Checkered Garden block, then repeat the block in a quilt layout. Everything is saved in this browser; no account, no server, no build step.</p>
+</header>
+
+<main>
+  <div>
+    <section class="panel">
+      <h2>Colorways</h2>
+      <small>Each colorway is one set of 5 fabrics. Make several to audition different combinations.</small>
+      <div class="cw-list" id="cwList"></div>
+      <div class="row">
+        <button class="small" id="addCw">+ New</button>
+        <button class="small" id="dupCw">Duplicate</button>
+        <button class="small" id="delCw">Delete</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Edit colors</h2>
+      <label for="cwName">Colorway name</label>
+      <div style="margin:6px 0 14px"><input type="text" id="cwName" style="width:100%"></div>
+      <div id="colorRows"></div>
+      <div class="divider" style="margin:14px 0"></div>
+      <div class="row">
+        <button id="surprise" class="primary">Surprise me</button>
+        <button id="resetCw">Reset this colorway</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Export</h2>
+      <div class="row">
+        <button class="small" id="saveBlockSvg">Block SVG</button>
+        <button class="small" id="saveQuiltSvg">Quilt SVG</button>
+        <button class="small" id="saveCsv">Colorways CSV</button>
+        <button class="small" id="saveJson">Save JSON</button>
+        <button class="small" id="loadJson">Load JSON</button>
+        <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel">
+      <div class="between row">
+        <h2>Block preview</h2>
+        <label class="row" style="font-weight:400"><input type="checkbox" id="showSeams"> show seam lines</label>
+      </div>
+      <div class="preview-wrap">
+        <div>
+          <div id="blockPreview"></div>
+          <div class="legend">
+            <b>A</b><span>three squares of each 2×2 corner (A1, A2, B1)</span>
+            <b>B</b><span>B2 — the inner square of each corner — + ends of the checker strips</span>
+            <b>C</b><span>next ring of the checker strips</span>
+            <b>D</b><span>inner strip + outside of the nine-patch</span>
+            <b>E</b><span>center of the nine-patch</span>
+          </div>
+        </div>
+        <div>
+          <h3>Contrast check</h3>
+          <div id="contrast"></div>
+          <p class="hint" style="margin-top:12px">Neighboring fabrics with too little contrast can disappear into each other when sewn. This compares A–B, B–C, C–D and D–E (the pairs that touch in the block).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="between row" style="margin-bottom:12px">
+        <h2>Quilt layout</h2>
+        <div class="row">
+          <label for="rows">Rows</label><input type="number" id="rows" min="1" max="10" value="4">
+          <label for="cols">Columns</label><input type="number" id="cols" min="1" max="10" value="4">
+        </div>
+      </div>
+      <p class="hint">Click a square to place the active colorway there. Right-click a square to clear it.</p>
+      <div class="quilt" id="quilt"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="small" id="fillQuilt">Fill all with active</button>
+        <button class="small" id="randomQuilt">Random colors</button>
+        <button class="small" id="clearQuilt">Clear all</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="between row" style="margin-bottom:10px">
+        <h2>Fabric needed</h2>
+        <label class="row" style="font-weight:400; gap:6px">
+          <span class="hint">For</span>
+          <select id="fabricScope">
+            <option value="quilt">Whole quilt</option>
+            <option value="active">Active colorway · 1 block</option>
+          </select>
+        </label>
+      </div>
+      <div class="row fabric-inputs">
+        <label for="cutSize">Cut square</label>
+        <input type="number" id="cutSize" min="0.5" max="12" step="0.25" value="2.5" aria-label="Cut square size in inches">
+        <span class="hint">in</span>
+        <label for="fabricWidth">Fabric width</label>
+        <input type="number" id="fabricWidth" min="20" max="80" step="0.5" value="42" aria-label="Usable fabric width in inches">
+        <span class="hint">in</span>
+        <label for="waste">Waste</label>
+        <input type="number" id="waste" min="0" max="50" step="1" value="10" aria-label="Waste allowance percent">
+        <span class="hint">%</span>
+      </div>
+      <p class="hint" id="fabricScopeNote" style="margin-top:8px"></p>
+      <div id="fabricTable"></div>
+      <p class="hint" style="margin-top:10px">
+        Estimates assume cut squares sewn in strips across the usable fabric width. The default 2½″ square makes a
+        14½″ unfinished / 14″ finished block. Buy amounts round up to the nearest ⅛ yard; add extra if you need to
+        match a directional print.
+      </p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'checkered-garden-color-studio-v1';
+  var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+  var DEFAULT_COLORS = { A: '#513148', B: '#aaa494', C: '#d32433', D: '#6b4568', E: '#159b88' };
+  var DEFAULT_FABRIC = { cutSize: 2.5, fabricWidth: 42, wastePct: 10, scope: 'quilt' };
+
+  /* 7 x 7 letter grid for one block. The block preview and the fabric
+     estimates both read this matrix, so edit it here to change the layout. */
+  var BLOCK_PATTERN = [
+    ['A', 'A', 'B', 'C', 'B', 'A', 'A'],
+    ['A', 'B', 'C', 'D', 'C', 'B', 'A'],
+    ['B', 'C', 'D', 'E', 'D', 'C', 'B'],
+    ['C', 'D', 'E', 'D', 'E', 'D', 'C'],
+    ['B', 'C', 'D', 'E', 'D', 'C', 'B'],
+    ['A', 'B', 'C', 'D', 'C', 'B', 'A'],
+    ['A', 'A', 'B', 'C', 'B', 'A', 'A']
+  ];
+
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function uid() { return 'cw' + Math.random().toString(36).slice(2, 9); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function normalizeHex(value) {
+    var v = String(value).trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(v)) v = v.split('').map(function (x) { return x + x; }).join('');
+    if (/^[0-9a-f]{6}$/i.test(v)) return '#' + v.toLowerCase();
+    return null;
+  }
+
+  function defaultState() {
+    var colorways = [
+      { id: uid(), name: 'Tutorial colors', colors: Object.assign({}, DEFAULT_COLORS) },
+      { id: uid(), name: 'Warm sunset', colors: { A: '#3b2a44', B: '#e5b26c', C: '#e1543c', D: '#a43255', E: '#f4d477' } },
+      { id: uid(), name: 'Cool garden', colors: { A: '#183b52', B: '#a9c9cf', C: '#307f9c', D: '#dcae52', E: '#e9e3c8' } }
+    ];
+    return {
+      colorways: colorways,
+      activeId: colorways[0].id,
+      quilt: { rows: 4, cols: 4, cells: [] },
+      showSeams: false,
+      fabric: Object.assign({}, DEFAULT_FABRIC)
+    };
+  }
+
+  function load() {
+    var s;
+    try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { s = null; }
+    if (!s || !Array.isArray(s.colorways) || !s.colorways.length) return defaultState();
+    s.colorways = s.colorways.filter(function (cw) {
+      return cw && cw.id && cw.colors && LETTERS.every(function (l) { return normalizeHex(cw.colors[l]); });
+    }).map(function (cw) {
+      var colors = {};
+      LETTERS.forEach(function (l) { colors[l] = normalizeHex(cw.colors[l]); });
+      return { id: cw.id, name: String(cw.name || 'Untitled'), colors: colors };
+    });
+    if (!s.colorways.length) return defaultState();
+    s.activeId = s.colorways.some(function (c) { return c.id === s.activeId; }) ? s.activeId : s.colorways[0].id;
+    s.quilt = s.quilt || {};
+    s.quilt.rows = Math.max(1, Math.min(10, Number(s.quilt.rows) || 4));
+    s.quilt.cols = Math.max(1, Math.min(10, Number(s.quilt.cols) || 4));
+    var count = s.quilt.rows * s.quilt.cols;
+    var known = s.colorways.map(function (c) { return c.id; });
+    s.quilt.cells = Array.isArray(s.quilt.cells) ? s.quilt.cells.slice(0, count) : [];
+    while (s.quilt.cells.length < count) s.quilt.cells.push(null);
+    s.quilt.cells = s.quilt.cells.map(function (id) { return known.indexOf(id) >= 0 ? id : null; });
+    s.showSeams = !!s.showSeams;
+    s.fabric = Object.assign({}, DEFAULT_FABRIC, s.fabric || {});
+    s.fabric.cutSize = clamp(Number(s.fabric.cutSize) || DEFAULT_FABRIC.cutSize, 0.5, 12);
+    s.fabric.fabricWidth = clamp(Number(s.fabric.fabricWidth) || DEFAULT_FABRIC.fabricWidth, 20, 80);
+    s.fabric.wastePct = clamp(Number(s.fabric.wastePct) || 0, 0, 50);
+    s.fabric.scope = s.fabric.scope === 'active' ? 'active' : 'quilt';
+    return s;
+  }
+
+  var state = load();
+  if (!state.quilt.cells.length) state.quilt.cells = Array(state.quilt.rows * state.quilt.cols).fill(null);
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage disabled */ }
+  }
+  function active() {
+    return state.colorways.find(function (c) { return c.id === state.activeId; }) || state.colorways[0];
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- block geometry ----------
+     BLOCK_PATTERN holds the letter for each of the 7 x 7 squares. Each 2 x 2
+     corner is A1/A2/B1 = color A and B2 (the square nearest the center) = B;
+     colors then radiate inward through C and D to the E square at the center.
+     Edit BLOCK_PATTERN to change the patch layout; previews and fabric
+     estimates both use it. */
+  function r(x, y, w, h, fill, seam) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
+      '" fill="' + fill + '"' + (seam ? ' stroke="rgba(0,0,0,.22)" stroke-width="0.045"' : '') + '/>';
+  }
+
+  function blockSVG(colors, seams) {
+    var grid = BLOCK_PATTERN.map(function (row) {
+      return row.map(function (letter) { return colors[letter]; });
+    });
+    var cell = 14.5 / 7, out = [];
+    for (var y = 0; y < grid.length; y++) {
+      for (var x = 0; x < grid[y].length; x++) {
+        out.push(r(x * cell, y * cell, cell, cell, grid[y][x], seams));
+      }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14.5 14.5" preserveAspectRatio="none">' +
+      out.join('') + '</svg>';
+  }
+
+  function blockCounts() {
+    var counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+    BLOCK_PATTERN.forEach(function (row) {
+      row.forEach(function (letter) { counts[letter]++; });
+    });
+    return counts;
+  }
+  var SQUARES_PER_BLOCK = blockCounts();
+
+  /* ---------- contrast (CIE76 deltaE on sRGB -> Lab) ---------- */
+  function lab(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var v = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255].map(function (c) {
+      return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92;
+    });
+    var X = (v[0] * 0.4124 + v[1] * 0.3576 + v[2] * 0.1805) / 0.95047;
+    var Y = (v[0] * 0.2126 + v[1] * 0.7152 + v[2] * 0.0722);
+    var Z = (v[0] * 0.0193 + v[1] * 0.1192 + v[2] * 0.9505) / 1.08883;
+    var f = function (t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; };
+    X = f(X); Y = f(Y); Z = f(Z);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  }
+  function deltaE(a, b) {
+    var x = lab(a), y = lab(b);
+    return Math.sqrt(Math.pow(x[0] - y[0], 2) + Math.pow(x[1] - y[1], 2) + Math.pow(x[2] - y[2], 2));
+  }
+
+  /* ---------- rendering ---------- */
+  function renderColorRows() {
+    var cw = active();
+    $('cwName').value = cw.name;
+    $('colorRows').innerHTML = LETTERS.map(function (l) {
+      var hex = cw.colors[l];
+      return '<div class="color-row" data-letter="' + l + '">' +
+        '<span class="letter">' + l + '</span>' +
+        '<input class="hexfield" type="text" data-hex="' + l + '" value="' + hex + '" spellcheck="false" aria-label="Fabric ' + l + ' hex">' +
+        '<input type="color" data-pick="' + l + '" value="' + hex + '" aria-label="Fabric ' + l + ' color picker">' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderCwList() {
+    $('cwList').innerHTML = state.colorways.map(function (cw) {
+      return '<button class="cw-item' + (cw.id === state.activeId ? ' active' : '') + '" data-cw="' + cw.id + '">' +
+        '<span class="swatches">' + LETTERS.map(function (l) {
+          return '<i style="background:' + cw.colors[l] + '"></i>';
+        }).join('') + '</span>' +
+        '<span class="name">' + esc(cw.name) + '</span></button>';
+    }).join('');
+    $('delCw').disabled = state.colorways.length <= 1;
+  }
+
+  function renderContrast() {
+    var c = active().colors;
+    var pairs = [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E']];
+    var low = pairs.filter(function (pair) { return deltaE(c[pair[0]], c[pair[1]]) < 18; });
+    $('contrast').innerHTML = low.length
+      ? '<div class="warning">Low contrast: ' + low.map(function (pair) { return pair[0] + '–' + pair[1]; }).join(', ') +
+        '. Try making one of each pair lighter or darker.</div>'
+      : '<div class="ok">✓ All neighboring pairs have good contrast.</div>';
+  }
+
+  function renderBlock() {
+    $('blockPreview').innerHTML = blockSVG(active().colors, state.showSeams);
+  }
+
+  /* ---------- fabric estimates ---------- */
+  function syncFabricInputs() {
+    $('cutSize').value = state.fabric.cutSize;
+    $('fabricWidth').value = state.fabric.fabricWidth;
+    $('waste').value = state.fabric.wastePct;
+    $('fabricScope').value = state.fabric.scope;
+  }
+
+  function buyLabel(yards) {
+    var whole = Math.floor(yards + 1e-9);
+    var eighths = Math.round((yards - whole) * 8);
+    if (eighths === 8) { whole++; eighths = 0; }
+    var eighthsText = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'];
+    return (eighths ? (whole ? whole + ' ' : '') + eighthsText[eighths] : String(whole));
+  }
+
+  function fabricYardage(squares, cutSize, width, wastePct) {
+    if (!squares) return { yards: 0, buy: 0 };
+    var perStrip = Math.max(1, Math.floor(width / cutSize));
+    var strips = Math.ceil(squares / perStrip);
+    var length = strips * cutSize * (1 + wastePct / 100);
+    var yards = length / 36;
+    return { yards: yards, buy: Math.max(1 / 8, Math.ceil(yards * 8) / 8) };
+  }
+
+  function oneBlockEntries() {
+    return LETTERS.map(function (letter) {
+      return { hex: active().colors[letter], label: 'Fabric ' + letter, squares: SQUARES_PER_BLOCK[letter] };
+    });
+  }
+
+  function quiltEntries() {
+    var byHex = {}, order = [];
+    state.quilt.cells.forEach(function (id) {
+      var cw = state.colorways.find(function (c) { return c.id === id; });
+      if (!cw) return;
+      LETTERS.forEach(function (letter) {
+        var hex = cw.colors[letter];
+        if (!byHex[hex]) {
+          byHex[hex] = { hex: hex, label: cw.name + ' · ' + letter, squares: 0 };
+          order.push(hex);
+        }
+        byHex[hex].squares += SQUARES_PER_BLOCK[letter];
+      });
+    });
+    return order.map(function (hex) { return byHex[hex]; });
+  }
+
+  function renderFabric() {
+    var f = state.fabric;
+    var entries = f.scope === 'active' ? oneBlockEntries() : quiltEntries();
+    if (f.scope === 'quilt' && !entries.length) {
+      $('fabricScopeNote').textContent =
+        'No blocks are placed yet — showing one block of the active colorway. Fill the quilt below for whole-quilt totals.';
+      entries = oneBlockEntries();
+    } else if (f.scope === 'quilt') {
+      var placed = state.quilt.cells.filter(Boolean).length;
+      $('fabricScopeNote').textContent = 'Based on ' + placed + ' placed ' +
+        (placed === 1 ? 'block' : 'blocks') + '. Fabrics with the same color are combined.';
+    } else {
+      $('fabricScopeNote').textContent =
+        'One block of ' + active().name + '. Switch to Whole quilt to include every placed block.';
+    }
+
+    if (!entries.length) {
+      $('fabricTable').innerHTML = '<p class="hint">No fabric needed yet.</p>';
+      return;
+    }
+
+    var rows = entries.map(function (entry) {
+      var y = fabricYardage(entry.squares, f.cutSize, f.fabricWidth, f.wastePct);
+      var label = esc(entry.label);
+      return '<tr>' +
+        '<td><span class="fabric-name"><i class="fabric-dot" style="background:' + entry.hex + '"></i>' +
+        '<span title="' + label + '">' + label + '</span></span></td>' +
+        '<td class="num">' + entry.squares + '</td>' +
+        '<td class="num">' + y.yards.toFixed(2) + '</td>' +
+        '<td class="num">' + buyLabel(y.buy) + ' yd</td>' +
+        '</tr>';
+    }).join('');
+
+    $('fabricTable').innerHTML = '<table class="fabric-table"><thead><tr>' +
+      '<th>Fabric</th><th class="num">Squares</th><th class="num">Yards</th><th class="num">Buy</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function renderQuilt() {
+    var q = state.quilt;
+    $('rows').value = q.rows;
+    $('cols').value = q.cols;
+    var html = '';
+    for (var i = 0; i < q.rows * q.cols; i++) {
+      var cw = state.colorways.find(function (c) { return c.id === q.cells[i]; });
+      html += '<button class="quilt-cell' + (cw ? '' : ' empty') + '" data-cell="' + i + '" title="' +
+        (cw ? esc(cw.name) : 'Empty — click to place the active colorway') + '">' +
+        (cw ? blockSVG(cw.colors, state.showSeams) : '') + '</button>';
+    }
+    $('quilt').style.gridTemplateColumns = 'repeat(' + q.cols + ', minmax(0, 1fr))';
+    $('quilt').innerHTML = html;
+    renderFabric();
+  }
+
+  function renderAll() {
+    syncFabricInputs();
+    renderCwList();
+    renderColorRows();
+    renderBlock();
+    renderContrast();
+    renderQuilt();
+    save();
+  }
+  function renderColors() { // color/name edits only
+    renderCwList();
+    renderBlock();
+    renderContrast();
+    renderQuilt();
+    save();
+  }
+
+  /* ---------- actions ---------- */
+  function setColor(letter, value) {
+    var hex = normalizeHex(value);
+    if (!hex) return false;
+    active().colors[letter] = hex;
+    renderColors();
+    return true;
+  }
+
+  function randomPalette() {
+    function hsl(h, s, l) {
+      h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+      var a = s * Math.min(l, 1 - l);
+      function f(n) {
+        var k = (n + h / 30) % 12;
+        return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      }
+      return '#' + [f(0), f(8), f(4)].map(function (x) {
+        return Math.round(x * 255).toString(16).padStart(2, '0');
+      }).join('');
+    }
+    var hue = Math.random() * 360;
+    var accent = [0, 35, 155, 190][Math.floor(Math.random() * 4)];
+    active().colors = {
+      A: hsl(hue + 180, 28 + Math.random() * 18, 20 + Math.random() * 8),
+      B: hsl(hue + 30, 18 + Math.random() * 16, 68 + Math.random() * 12),
+      C: hsl(hue, 58 + Math.random() * 20, 48 + Math.random() * 12),
+      D: hsl(hue + accent, 45 + Math.random() * 20, 38 + Math.random() * 12),
+      E: hsl(hue + accent + 40, 50 + Math.random() * 20, 68 + Math.random() * 12)
+    };
+    renderAll();
+  }
+
+  function download(name, text, type) {
+    var url = URL.createObjectURL(new Blob([text], { type: type }));
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function svgFile(svg) { return '<?xml version="1.0" encoding="UTF-8"?>\n' + svg; }
+  function safeName() { return active().name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'colorway'; }
+
+  /* ---------- events ---------- */
+  $('cwList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cw]');
+    if (!btn) return;
+    state.activeId = btn.getAttribute('data-cw');
+    renderAll();
+  });
+  $('addCw').addEventListener('click', function () {
+    var cw = { id: uid(), name: 'New colorway ' + (state.colorways.length + 1), colors: Object.assign({}, active().colors) };
+    state.colorways.push(cw); state.activeId = cw.id; renderAll();
+  });
+  $('dupCw').addEventListener('click', function () {
+    var cw = { id: uid(), name: active().name + ' copy', colors: Object.assign({}, active().colors) };
+    state.colorways.push(cw); state.activeId = cw.id; renderAll();
+  });
+  $('delCw').addEventListener('click', function () {
+    if (state.colorways.length <= 1) return;
+    var i = state.colorways.findIndex(function (c) { return c.id === state.activeId; });
+    var deletedId = state.colorways[i].id;
+    state.colorways.splice(i, 1);
+    state.activeId = state.colorways[Math.max(0, i - 1)].id;
+    state.quilt.cells = state.quilt.cells.map(function (id) { return id === deletedId ? null : id; });
+    renderAll();
+  });
+
+  $('cwName').addEventListener('input', function (e) {
+    active().name = e.target.value;
+    renderCwList(); renderQuilt(); save();
+  });
+  $('colorRows').addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-hex')) {
+      var ok = setColor(t.getAttribute('data-hex'), t.value);
+      t.classList.toggle('invalid', !ok);
+      if (ok) {
+        var l = t.getAttribute('data-hex');
+        $('colorRows').querySelector('[data-pick="' + l + '"]').value = active().colors[l];
+      }
+    } else if (t.hasAttribute('data-pick')) {
+      var letter = t.getAttribute('data-pick');
+      setColor(letter, t.value);
+      $('colorRows').querySelector('[data-hex="' + letter + '"]').value = active().colors[letter];
+      $('colorRows').querySelector('[data-hex="' + letter + '"]').classList.remove('invalid');
+    }
+  });
+  $('colorRows').addEventListener('change', function (e) {
+    if (e.target.hasAttribute('data-hex')) {
+      var l = e.target.getAttribute('data-hex');
+      e.target.value = active().colors[l];
+      e.target.classList.remove('invalid');
+    } else if (e.target.hasAttribute('data-pick')) {
+      var letter = e.target.getAttribute('data-pick');
+      setColor(letter, e.target.value);
+      var field = $('colorRows').querySelector('[data-hex="' + letter + '"]');
+      field.value = active().colors[letter];
+      field.classList.remove('invalid');
+    }
+  });
+  $('surprise').addEventListener('click', randomPalette);
+  $('resetCw').addEventListener('click', function () {
+    active().colors = Object.assign({}, DEFAULT_COLORS); renderAll();
+  });
+  $('showSeams').addEventListener('change', function (e) {
+    state.showSeams = e.target.checked; renderBlock(); renderQuilt(); save();
+  });
+
+  function updateFabricFromInputs() {
+    var cut = Number($('cutSize').value);
+    var width = Number($('fabricWidth').value);
+    var waste = Number($('waste').value);
+    if (isFinite(cut) && cut > 0) state.fabric.cutSize = clamp(cut, 0.5, 12);
+    if (isFinite(width) && width > 0) state.fabric.fabricWidth = clamp(width, 20, 80);
+    if (isFinite(waste) && waste >= 0) state.fabric.wastePct = clamp(waste, 0, 50);
+    renderFabric(); save();
+  }
+  ['cutSize', 'fabricWidth', 'waste'].forEach(function (id) {
+    $(id).addEventListener('input', updateFabricFromInputs);
+    $(id).addEventListener('change', function () { updateFabricFromInputs(); syncFabricInputs(); });
+  });
+  $('fabricScope').addEventListener('change', function (e) {
+    state.fabric.scope = e.target.value === 'active' ? 'active' : 'quilt';
+    renderFabric(); save();
+  });
+
+  function resizeQuilt() {
+    var rows = Math.max(1, Math.min(10, Number($('rows').value) || 1));
+    var cols = Math.max(1, Math.min(10, Number($('cols').value) || 1));
+    var old = state.quilt, cells = [];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        cells.push(r < old.rows && c < old.cols ? old.cells[r * old.cols + c] : null);
+      }
+    }
+    state.quilt = { rows: rows, cols: cols, cells: cells };
+    renderQuilt(); save();
+  }
+  $('rows').addEventListener('change', resizeQuilt);
+  $('cols').addEventListener('change', resizeQuilt);
+
+  $('quilt').addEventListener('click', function (e) {
+    var cell = e.target.closest('[data-cell]');
+    if (!cell) return;
+    state.quilt.cells[Number(cell.getAttribute('data-cell'))] = state.activeId;
+    renderQuilt(); save();
+  });
+  $('quilt').addEventListener('contextmenu', function (e) {
+    var cell = e.target.closest('[data-cell]');
+    if (!cell) return;
+    e.preventDefault();
+    state.quilt.cells[Number(cell.getAttribute('data-cell'))] = null;
+    renderQuilt(); save();
+  });
+  $('fillQuilt').addEventListener('click', function () {
+    state.quilt.cells = state.quilt.cells.map(function () { return state.activeId; });
+    renderQuilt(); save();
+  });
+  $('clearQuilt').addEventListener('click', function () {
+    state.quilt.cells = state.quilt.cells.map(function () { return null; });
+    renderQuilt(); save();
+  });
+  $('randomQuilt').addEventListener('click', function () {
+    state.quilt.cells = state.quilt.cells.map(function () {
+      return Math.random() < 0.08 ? null : state.colorways[Math.floor(Math.random() * state.colorways.length)].id;
+    });
+    renderQuilt(); save();
+  });
+
+  $('saveBlockSvg').addEventListener('click', function () {
+    download(safeName() + '-block.svg', svgFile(blockSVG(active().colors, state.showSeams)), 'image/svg+xml');
+  });
+  $('saveQuiltSvg').addEventListener('click', function () {
+    var q = state.quilt, size = 100;
+    var parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+      (q.cols * (size + 1) + 1) + ' ' + (q.rows * (size + 1) + 1) + '">' +
+      '<rect width="100%" height="100%" fill="#ded7cc"/>'];
+    q.cells.forEach(function (id, i) {
+      var cw = state.colorways.find(function (c) { return c.id === id; });
+      if (!cw) return;
+      var x = 1 + (i % q.cols) * (size + 1), y = 1 + Math.floor(i / q.cols) * (size + 1);
+      parts.push('<g transform="translate(' + x + ',' + y + ') scale(' + (size / 14.5) + ')">' +
+        blockSVG(cw.colors, state.showSeams).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</g>');
+    });
+    parts.push('</svg>');
+    download('checkered-garden-quilt.svg', svgFile(parts.join('')), 'image/svg+xml');
+  });
+  $('saveCsv').addEventListener('click', function () {
+    var lines = ['Colorway,A,B,C,D,E'].concat(state.colorways.map(function (cw) {
+      return [cw.name].concat(LETTERS.map(function (l) { return cw.colors[l]; }))
+        .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+    }));
+    download('checkered-garden-colorways.csv', lines.join('\n'), 'text/csv');
+  });
+  $('saveJson').addEventListener('click', function () {
+    download('checkered-garden-colorways.json', JSON.stringify(state, null, 2), 'application/json');
+  });
+  $('loadJson').addEventListener('click', function () { $('jsonFile').click(); });
+  $('jsonFile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        if (!data || !Array.isArray(data.colorways) || !data.quilt) throw new Error('bad file');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        location.reload();
+      } catch (err) { alert('That file could not be loaded as a color studio save file.'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  $('showSeams').checked = state.showSeams;
+  renderAll();
+})();
+</script>
+</body>
+</html>
